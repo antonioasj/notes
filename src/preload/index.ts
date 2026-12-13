@@ -19,7 +19,16 @@ const api: NotesApi = {
     create: call('notes:create'),
     update: call('notes:update'),
     remove: call('notes:remove'),
-    search: call('notes:search')
+    search: call('notes:search'),
+    getDaily: call('notes:getDaily'),
+    createDaily: call('notes:createDaily'),
+    dailyDays: call('notes:dailyDays')
+  },
+  events: {
+    list: call('events:list'),
+    create: call('events:create'),
+    update: call('events:update'),
+    remove: call('events:remove')
   }
 } as NotesApi
 

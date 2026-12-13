@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, nativeTheme, shell } from 'electron'
 import { createRepository, openDatabase } from './db'
 import { registerIpc } from './ipc'
 
@@ -36,6 +36,8 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  // The UI is dark only for now, so built-in parts (scrollbars, title bar, pickers) match it.
+  nativeTheme.themeSource = 'dark'
   const db = openDatabase(join(app.getPath('userData'), 'notes.db'))
   registerIpc(createRepository(db))
   app.on('will-quit', () => db.close())

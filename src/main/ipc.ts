@@ -13,7 +13,14 @@ export function registerIpc(repo: Repository): void {
     'notes:create': (folderId: number | null) => repo.createNote(folderId),
     'notes:update': (id: number, changes) => repo.updateNote(id, changes),
     'notes:remove': (id: number) => repo.deleteNote(id),
-    'notes:search': (query: string) => repo.search(query)
+    'notes:search': (query: string) => repo.search(query),
+    'notes:getDaily': (day: string) => repo.getDailyNote(day),
+    'notes:createDaily': (day: string, title: string) => repo.createDailyNote(day, title),
+    'notes:dailyDays': (from: string, to: string) => repo.dailyDays(from, to),
+    'events:list': (from: string, to: string) => repo.listEvents(from, to),
+    'events:create': (input) => repo.createEvent(input),
+    'events:update': (id: number, input) => repo.updateEvent(id, input),
+    'events:remove': (id: number) => repo.deleteEvent(id)
   }
   for (const [channel, handler] of Object.entries(handlers)) {
     ipcMain.handle(channel, (_event, ...args) => handler(...args))

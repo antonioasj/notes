@@ -10,10 +10,12 @@ const SAVE_DELAY_MS = 400
 interface Props {
   noteId: number
   onSaved(summary: NoteSummary): void
+  /** Narrow layout without the title field, used for daily notes beside the calendar. */
+  compact?: boolean
 }
 
 /** Loads one note. The parent remounts this per note (key={noteId}). */
-export default function NoteEditor({ noteId, onSaved }: Props) {
+export default function NoteEditor({ noteId, onSaved, compact = false }: Props) {
   const [note, setNote] = useState<Note | null>(null)
 
   useEffect(() => {
@@ -21,10 +23,10 @@ export default function NoteEditor({ noteId, onSaved }: Props) {
   }, [noteId])
 
   if (!note) return null
-  return <LoadedEditor note={note} onSaved={onSaved} />
+  return <LoadedEditor note={note} onSaved={onSaved} compact={compact} />
 }
 
-function LoadedEditor({ note, onSaved }: { note: Note; onSaved: Props['onSaved'] }) {
+function LoadedEditor({ note, onSaved, compact }: { note: Note; onSaved: Props['onSaved']; compact: boolean }) {
   const pending = useRef<NoteUpdate>({})
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [status, setStatus] = useState<'saved' | 'saving'>('saved')
@@ -70,27 +72,29 @@ function LoadedEditor({ note, onSaved }: { note: Note; onSaved: Props['onSaved']
 
   const titleRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (!note.title) titleRef.current?.focus()
-  }, [note.title])
+    if (!note.title && !compact) titleRef.current?.focus()
+  }, [note.title, compact])
 
   return (
     <div className="flex h-full flex-col">
       <Toolbar editor={editor} status={status} />
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl px-10 pb-24 pt-8">
-          <input
-            ref={titleRef}
-            defaultValue={note.title}
-            placeholder="Untitled"
-            onChange={(e) => queue({ title: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === 'ArrowDown') {
-                e.preventDefault()
-                editor?.commands.focus('start')
-              }
-            }}
-            className="mb-4 w-full bg-transparent text-3xl font-semibold text-zinc-100 outline-none placeholder:text-zinc-600"
-          />
+        <div className={compact ? 'px-4 pb-10 pt-3' : 'mx-auto max-w-3xl px-10 pb-24 pt-8'}>
+          {!compact && (
+            <input
+              ref={titleRef}
+              defaultValue={note.title}
+              placeholder="Untitled"
+              onChange={(e) => queue({ title: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  editor?.commands.focus('start')
+                }
+              }}
+              className="mb-4 w-full bg-transparent text-3xl font-semibold text-zinc-100 outline-none placeholder:text-zinc-600"
+            />
+          )}
           <EditorContent editor={editor} />
         </div>
       </div>
@@ -134,7 +138,7 @@ function Toolbar({ editor, status }: { editor: Editor | null; status: 'saved' | 
   ]
 
   return (
-    <div className="flex items-center gap-0.5 border-b border-zinc-800 px-4 py-2">
+    <div className="flex flex-wrap items-center gap-0.5 border-b border-zinc-800 px-4 py-2">
       {buttons.map(([label, title, active, run]) => (
         <button
           key={title}

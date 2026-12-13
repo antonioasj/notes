@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "postinstall": "electron-builder install-app-deps",
     "dist": "npm run build && electron-builder --win",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write src tests"
   },
   "build": {
     "appId": "dev.anton.notes",
@@ -49,6 +50,7 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "prettier": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

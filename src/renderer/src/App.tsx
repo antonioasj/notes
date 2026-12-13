@@ -3,6 +3,7 @@ import type { Folder, NoteSummary } from '@shared/types'
 import Sidebar from './components/Sidebar'
 import NoteList from './components/NoteList'
 import NoteEditor from './components/NoteEditor'
+import CalendarView from './calendar/CalendarView'
 
 const api = window.api
 
@@ -12,6 +13,7 @@ export default function App() {
   const [notes, setNotes] = useState<NoteSummary[]>([])
   const [noteId, setNoteId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
+  const [view, setView] = useState<'notes' | 'calendar'>('notes')
 
   const searching = query.trim().length > 0
 
@@ -25,10 +27,12 @@ export default function App() {
     refreshFolders()
   }, [refreshFolders])
 
+  // Also reloads when coming back from the calendar, where daily notes may have changed.
   useEffect(() => {
+    if (view !== 'notes') return
     const t = setTimeout(refreshNotes, searching ? 150 : 0)
     return () => clearTimeout(t)
-  }, [refreshNotes, searching])
+  }, [refreshNotes, searching, view])
 
   const newNote = useCallback(async () => {
     setQuery('')
@@ -37,17 +41,17 @@ export default function App() {
     setNoteId(note.id)
   }, [folderId])
 
-  // Ctrl+N anywhere creates a note.
+  // Ctrl+N creates a note. In the calendar it creates an event instead.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+      if (view === 'notes' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault()
         newNote()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [newNote])
+  }, [newNote, view])
 
   const onSaved = useCallback(
     (summary: NoteSummary) => {
@@ -80,13 +84,22 @@ export default function App() {
   return (
     <div className="flex h-full">
       <Sidebar
+        view={view}
+        onOpenCalendar={() => {
+          setQuery('')
+          setView('calendar')
+        }}
         folders={folders}
         selectedId={folderId}
         query={query}
-        onQueryChange={setQuery}
+        onQueryChange={(q) => {
+          setQuery(q)
+          if (q) setView('notes')
+        }}
         onSelect={(id) => {
           setQuery('')
           setFolderId(id)
+          setView('notes')
         }}
         onCreate={async (parentId) => {
           const folder = await api.folders.create('New folder', parentId)
@@ -99,25 +112,31 @@ export default function App() {
         }}
         onDelete={deleteFolder}
       />
-      <NoteList
-        heading={folderName}
-        notes={notes}
-        selectedId={noteId}
-        onSelect={setNoteId}
-        onCreate={newNote}
-        onDelete={deleteNote}
-        canCreate={!searching}
-      />
-      <main className="flex min-w-0 flex-1 flex-col">
-        {noteId !== null ? (
-          <NoteEditor key={noteId} noteId={noteId} onSaved={onSaved} />
-        ) : (
-          <div className="m-auto text-center text-sm text-zinc-500">
-            <p>Select a note or create a new one.</p>
-            <p className="mt-1 text-zinc-600">Ctrl+N</p>
-          </div>
-        )}
-      </main>
+      {view === 'calendar' ? (
+        <CalendarView />
+      ) : (
+        <>
+          <NoteList
+            heading={folderName}
+            notes={notes}
+            selectedId={noteId}
+            onSelect={setNoteId}
+            onCreate={newNote}
+            onDelete={deleteNote}
+            canCreate={!searching}
+          />
+          <main className="flex min-w-0 flex-1 flex-col">
+            {noteId !== null ? (
+              <NoteEditor key={noteId} noteId={noteId} onSaved={onSaved} />
+            ) : (
+              <div className="m-auto text-center text-sm text-zinc-500">
+                <p>Select a note or create a new one.</p>
+                <p className="mt-1 text-zinc-600">Ctrl+N</p>
+              </div>
+            )}
+          </main>
+        </>
+      )}
     </div>
   )
 }

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import type { Folder } from '@shared/types'
 
 interface Props {
+  view: 'notes' | 'calendar'
+  onOpenCalendar(): void
   folders: Folder[]
   selectedId: number | null
   query: string
@@ -14,7 +16,9 @@ interface Props {
 }
 
 export default function Sidebar(props: Props) {
-  const { folders, selectedId, query, onQueryChange, onSelect, onCreate } = props
+  const { folders, query, onQueryChange, onSelect, onCreate } = props
+  // Nothing in the folder list is highlighted while the calendar is open.
+  const selectedId = props.view === 'notes' ? props.selectedId : undefined
   const [editingId, setEditingId] = useState<number | null>(null)
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set())
 
@@ -84,6 +88,14 @@ export default function Sidebar(props: Props) {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-3 text-sm">
+        <button
+          onClick={props.onOpenCalendar}
+          className={`mb-0.5 w-full rounded-md px-2 py-1.5 text-left ${
+            props.view === 'calendar' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800/50'
+          }`}
+        >
+          Calendar
+        </button>
         <button
           onClick={() => onSelect(null)}
           className={`mb-3 w-full rounded-md px-2 py-1.5 text-left ${
@@ -164,8 +176,12 @@ function FolderRow(p: RowProps) {
 
       {!p.editing && (
         <span className="hidden gap-0.5 group-hover:flex">
-          <IconButton title="New subfolder" onClick={p.onAddChild}>+</IconButton>
-          <IconButton title="Delete folder" onClick={p.onDelete}>×</IconButton>
+          <IconButton title="New subfolder" onClick={p.onAddChild}>
+            +
+          </IconButton>
+          <IconButton title="Delete folder" onClick={p.onDelete}>
+            ×
+          </IconButton>
         </span>
       )}
     </div>
