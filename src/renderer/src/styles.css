@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-zinc-900 text-zinc-200 antialiased select-none;
+}
+
+input,
+.ProseMirror {
+  @apply select-text;
+}
+
+/* Editor content */
+.ProseMirror {
+  @apply min-h-full outline-none leading-7 text-[15px] text-zinc-300;
+}
+.ProseMirror > * + * {
+  @apply mt-3;
+}
+.ProseMirror h1 { @apply text-2xl font-semibold text-zinc-100 mt-6; }
+.ProseMirror h2 { @apply text-xl font-semibold text-zinc-100 mt-5; }
+.ProseMirror h3 { @apply text-lg font-semibold text-zinc-100 mt-4; }
+.ProseMirror ul { @apply list-disc pl-6; }
+.ProseMirror ol { @apply list-decimal pl-6; }
+.ProseMirror li > p { @apply m-0; }
+.ProseMirror a { @apply text-sky-400 underline underline-offset-2; }
+.ProseMirror blockquote { @apply border-l-2 border-zinc-600 pl-4 text-zinc-400; }
+.ProseMirror code { @apply rounded bg-zinc-800 px-1 py-0.5 font-mono text-[13px] text-amber-300; }
+.ProseMirror pre { @apply rounded-md bg-zinc-950 p-3 font-mono text-[13px]; }
+.ProseMirror pre code { @apply bg-transparent p-0 text-zinc-200; }
+.ProseMirror hr { @apply my-6 border-zinc-700; }
+.ProseMirror ul[data-type='taskList'] { @apply list-none pl-1; }
+.ProseMirror ul[data-type='taskList'] li { @apply flex items-start gap-2; }
+.ProseMirror ul[data-type='taskList'] li > label { @apply mt-1.5 select-none; }
+.ProseMirror ul[data-type='taskList'] li > div { @apply flex-1; }
+.ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div { @apply text-zinc-500 line-through; }
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 text-zinc-600;
+}
